@@ -68,7 +68,6 @@
         ${exp.length ? `<h2>Opening soon · ${exp.length}</h2><p class="small muted" style="margin-top:-4px">No date yet, but this is when each one usually runs.</p>${exp.map((i) => card(i)).join("")}` : ""}
         ${roll.length ? `<h2>No fixed date · ${roll.length}</h2>${roll.map((i) => card(i)).join("")}` : ""}
         ${closed.length ? `<details class="closed"><summary>Closed this round · ${closed.length}</summary>${closed.map((i) => card(i)).join("")}</details>` : ""}
-        <h2>Not open to Nigerians</h2><div class="card warn">${D.alerts.map((a) => `<div style="padding:6px 0"><b>${esc(a.title)}</b><div class="small muted">${esc(a.text)} <a href="${esc(a.url)}" target="_blank" rel="noopener" style="color:var(--gold)">source</a></div></div>`).join("")}</div>
         <h2>Coming round again</h2><div class="card">${D.watch.map((w) => `<div style="padding:6px 0"><b>${esc(w.name)}</b><div class="small muted">${esc(w.note)}${w.url ? ` · <a href="${esc(w.url)}" target="_blank" rel="noopener" style="color:var(--gold)">website</a>` : ""}</div></div>`).join("")}</div>`;
       bind(draw);
     };

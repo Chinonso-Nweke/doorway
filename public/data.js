@@ -1021,33 +1021,6 @@ window.DOORWAY = {
    "req": null
   }
  ],
- "alerts": [
-  {
-   "title": "ARES (Belgium) is NOT open to Nigerians",
-   "text": "ARES only takes residents who work in its 31 or 32 partner countries, and Nigeria is not one of them.",
-   "url": "https://www.ares-ac.be/en/scholarships-in-belgium-call-2027-2028-0"
-  },
-  {
-   "title": "Invest Your Talent in Italy does NOT include Nigeria",
-   "text": "The 2026/27 call lists 23 countries (Ghana, Ethiopia, Egypt and others). Nigeria is not on it. Nigerians can use the MAECI scholarship through the Abuja embassy instead.",
-   "url": "https://investyourtalent.esteri.it/SitoIYT/EN/current-call"
-  },
-  {
-   "title": "Lithuanian State Scholarships do not include Nigeria",
-   "text": "Nigeria is not on the current eligible-country list for the state master's scholarship. University tuition waivers (Vilnius University, VMU, Vilnius Tech) are open to Nigerians.",
-   "url": "https://studyin.lt/scholarships/"
-  },
-  {
-   "title": "Czech Government Scholarship 2027/28 is NOT open to Nigerians",
-   "text": "The Czech embassy in Abuja says Nigeria is not on the eligible list this year, whatever some websites claim. Nigeria was eligible for 2026/27.",
-   "url": "https://mzv.gov.cz/abuja/en/news_events/important_notice_czech_government_1.html"
-  },
-  {
-   "title": "Stipendium Hungaricum: Nigerian paperwork closes 28 Dec 2026",
-   "text": "Send your documents to the Nigerian scholarship office by 28 Dec 2026, then finish the online application by 15 Jan 2027.",
-   "url": "https://abuja.mfa.gov.hu/en/articles/general-information-and-faq-of-the-stipendium-hungaricum-scholarship-program"
-  }
- ],
  "watch": [
   {
    "name": "Tony Elumelu Foundation Entrepreneurship Programme",
