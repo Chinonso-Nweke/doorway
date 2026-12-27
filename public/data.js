@@ -1019,6 +1019,159 @@ window.DOORWAY = {
    "url": "https://www.worldbank.org/en/programs/scholarships",
    "src": "reported",
    "req": null
+  },
+  {
+   "opens": null,
+   "expected": "The Nigeria call has opened in spring and closed around 1 June. The 2028/29 dates are not out yet.",
+   "expSort": "2027-04-15",
+   "note": "Recent Nigeria calls have been for research, and some for doctoral candidates already enrolled at a Nigerian university or institute. Read the Nigeria call for your level. You cannot hold US citizenship or permanent residence.",
+   "req": null,
+   "src": "reported",
+   "id": "fulbright-ng",
+   "name": "Fulbright Foreign Student Program (Nigeria)",
+   "by": "US Department of State, through the US Mission in Nigeria",
+   "country": "United States",
+   "region": "North America",
+   "levels": [
+    "Masters",
+    "PhD"
+   ],
+   "funding": "full",
+   "deadline": null,
+   "covers": "Return airfare, settling-in allowance, monthly stipend, housing, books and a computer allowance, plus health insurance.",
+   "nigeria": "Yes. The US Mission in Nigeria runs a Nigeria-specific call every year. You apply through the Nigeria call, not directly to a US school.",
+   "url": "https://foreign.fulbrightonline.org"
+  },
+  {
+   "opens": null,
+   "expected": "Applications open online in February 2027. The deadline has been 15 May each year.",
+   "expSort": "2027-05-15",
+   "note": "For people with at least 3 years of full-time work in peace or development, a bachelor's degree and English. Study centres are in Australia, Japan, Sweden, Thailand, Uganda, the UK and the US.",
+   "req": null,
+   "src": "official",
+   "id": "rotary",
+   "name": "Rotary Peace Fellowship",
+   "by": "The Rotary Foundation",
+   "country": "Multiple",
+   "region": "Other",
+   "levels": [
+    "Masters",
+    "Training"
+   ],
+   "funding": "full",
+   "deadline": null,
+   "covers": "Tuition, room and board, travel, field study and internship costs.",
+   "nigeria": "Yes. It is open to all nationalities, so Nigerians qualify if they meet the work-experience rule.",
+   "url": "https://www.rotary.org/en/our-programs/peace-fellowships"
+  },
+  {
+   "opens": null,
+   "expected": "The 2027 round closed 6 Oct 2026. The next one is expected to open around June 2027 and close in early October.",
+   "expSort": "2027-06-01",
+   "note": "You must also apply separately to a Stanford graduate programme, by the earlier of its deadline or 1 December. You must finish your first degree within the eligibility window.",
+   "req": null,
+   "src": "official",
+   "id": "khs",
+   "name": "Knight-Hennessy Scholars (Stanford)",
+   "by": "Stanford University",
+   "country": "United States",
+   "region": "North America",
+   "levels": [
+    "Masters",
+    "PhD"
+   ],
+   "funding": "full",
+   "deadline": null,
+   "covers": "Funding for up to three years of graduate study at Stanford, plus a leadership programme.",
+   "nigeria": "Yes. Citizens and residents of all countries are encouraged to apply, with no restriction on age, field or university.",
+   "url": "https://knight-hennessy.stanford.edu"
+  },
+  {
+   "opens": null,
+   "expected": "",
+   "expSort": null,
+   "note": "A 2-year Master's in China Studies, taught in English. The Sept 2027 round closed 30 Nov 2026. Applications for the next intake open around 1 September.",
+   "req": null,
+   "src": "official",
+   "id": "yenching",
+   "name": "Yenching Academy (Peking University)",
+   "by": "Peking University",
+   "country": "China",
+   "region": "Asia",
+   "levels": [
+    "Masters"
+   ],
+   "funding": "full",
+   "deadline": "2026-11-30",
+   "covers": "Tuition, a living stipend, campus housing in the first year and return flights.",
+   "nigeria": "Yes. International applicants from any country can apply if they are not Chinese citizens and hold a valid passport.",
+   "url": "https://yenchingacademy.pku.edu.cn"
+  },
+  {
+   "opens": null,
+   "expected": "The Nigeria call has closed around 15 May in recent years. The 2027 date is not out yet.",
+   "expSort": "2027-04-01",
+   "note": "Apply to a Taiwanese university too, and send proof of that application with your scholarship form. You apply by post to the Lagos office.",
+   "req": null,
+   "src": "reported",
+   "id": "taiwan-moe",
+   "name": "MOE Taiwan Scholarship (Nigeria call)",
+   "by": "Ministry of Education, Taiwan, through the Taipei Trade Office in Nigeria",
+   "country": "Taiwan",
+   "region": "Asia",
+   "levels": [
+    "Undergraduate",
+    "Masters",
+    "PhD"
+   ],
+   "funding": "partial",
+   "deadline": null,
+   "covers": "Tuition support and a monthly stipend, as set by the Ministry.",
+   "nigeria": "Yes. The Taipei Trade Office in Lagos runs a call for Nigerian students every year.",
+   "url": "https://www.roc-taiwan.org/ng_en/"
+  },
+  {
+   "opens": null,
+   "expected": "The Class of 2028 round is expected to open around March 2027. The last round closed 14 April.",
+   "expSort": "2027-03-15",
+   "note": "For Honours or Master's study at a recognised South African university. Applicants are generally under 30, and you need admission to a South African university.",
+   "req": null,
+   "src": "reported",
+   "id": "mandela-rhodes",
+   "name": "Mandela Rhodes Scholarship",
+   "by": "Mandela Rhodes Foundation",
+   "country": "South Africa",
+   "region": "Africa",
+   "levels": [
+    "Masters"
+   ],
+   "funding": "full",
+   "deadline": null,
+   "covers": "Tuition, accommodation, meals, medical cover, a personal allowance and airfare, plus a leadership programme.",
+   "nigeria": "Yes. Citizens of all African countries can apply, including Nigerians.",
+   "url": "https://www.mandelarhodes.org"
+  },
+  {
+   "opens": null,
+   "expected": "Applications opened 1 June and closed 27 Aug in the last round. The 2028 round is expected on a similar schedule.",
+   "expSort": "2027-06-01",
+   "note": "You must have lived in West Africa for at least 5 of the last 10 years and meet the Rhodes age rule. The Rhodes Scholarship covers most postgraduate courses at Oxford.",
+   "req": null,
+   "src": "reported",
+   "id": "rhodes-wa",
+   "name": "Rhodes Scholarship for West Africa",
+   "by": "Rhodes Trust, University of Oxford",
+   "country": "United Kingdom",
+   "region": "Europe",
+   "levels": [
+    "Masters",
+    "PhD"
+   ],
+   "funding": "full",
+   "deadline": null,
+   "covers": "Full Oxford fees, a living stipend, and airfare.",
+   "nigeria": "Yes. Nigeria is part of the West Africa constituency, and Nigerian citizens living in West Africa can apply.",
+   "url": "https://www.rhodeshouse.ox.ac.uk/scholarships/apply/"
   }
  ],
  "watch": [

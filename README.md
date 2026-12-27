@@ -2,7 +2,7 @@
 
 Scholarships, low-cost study countries and visa-sponsorship job routes for Nigerians. Static site, no backend, free to use.
 
-- `public/data.js`: 45 scholarships, each with a plain answer on Nigerian eligibility, plus the low-cost country guide. Last checked 27 Dec 2026.
+- `public/data.js`: 52 scholarships, each with a plain answer on Nigerian eligibility, plus the low-cost country guide. Last checked 27 Dec 2026.
 - `public/jobs.js`: visa-sponsorship routes by country. Routes and rules only, no job adverts.
 - `public/logic.js`: dates, filters, sorting, calendar (.ics) export.
 - `public/app.js`: the app (Scholarships, Low cost, Jobs abroad, My list, Guide).
