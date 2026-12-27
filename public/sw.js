@@ -1,5 +1,5 @@
-const CACHE = "doorway-v1";
-const SHELL = ["/", "/data.js", "/logic.js", "/app.js", "/styles.css", "/icon.svg", "/manifest.webmanifest"];
+const CACHE = "doorway-v2";
+const SHELL = ["/", "/data.js", "/jobs.js", "/logic.js", "/app.js", "/styles.css", "/icon.svg", "/manifest.webmanifest"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

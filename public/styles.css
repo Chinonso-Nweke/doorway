@@ -29,3 +29,12 @@ details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointe
 ul.plain{padding-left:20px;margin:6px 0;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:9}
 footer{margin-top:26px;text-align:center}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
+.elig{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ok) 12%,var(--panel));font-size:14px}
+.stat{padding:10px 12px;border-radius:12px;background:var(--panel2);font-size:14px;margin:6px 0}
+.card.dim{opacity:.75}
+details.req{margin-top:8px;border-bottom:0;padding:6px 0}
+ul.checks{list-style:none;padding:0;margin:4px 0}ul.checks li{padding:5px 0}ul.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;color:var(--muted);font-size:14px}ul.checks input{width:auto;margin-top:3px}
+ol.plain{padding-left:22px;margin:6px 0;color:var(--muted)}
+select{margin-top:2px}
+@media(min-width:700px){#app{padding-top:24px}}
