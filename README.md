@@ -1,13 +1,14 @@
 # Doorway
 
-Scholarships and opportunities open to Nigerians, sorted by deadline, with official links, filters (level, funding, country), a saved shortlist and a guide on applying and avoiding fake scholarships. Static site: no server, no accounts, works offline.
+Scholarships, low-cost study countries and visa-sponsorship job routes for Nigerians. Static site, no backend, free to use.
 
-- Data lives in `public/data.js`. Each entry says whether its date is `official` or `reported` by a listing. Keep "Dates last checked" (`updated`) current when you edit it.
-- Past deadlines move to "Closed this round" automatically.
+- `public/data.js`: 45 scholarships, each with a plain answer on Nigerian eligibility, plus the low-cost country guide. Last checked 27 Dec 2026.
+- `public/jobs.js`: visa-sponsorship routes by country. Routes and rules only, no job adverts.
+- `public/logic.js`: dates, filters, sorting, calendar (.ics) export.
+- `public/app.js`: the app (Scholarships, Low cost, Jobs abroad, My list, Guide).
 
-```
-cd public && python3 -m http.server 3400
-node tests/logic.test.js
-NODE_PATH=$(npm root -g) node tests/ui.test.js
-```
-Deploy on any static host (Vercel: `vercel.json` points to `public`).
+Rules for adding an entry: confirm Nigerians are eligible, write that down in `nigeria`, and label the date `official` or `reported`. Drop anything you cannot confirm. Never list anything that charges applicants.
+
+Tests: `node tests/logic.test.js`, and `NODE_PATH=$(npm root -g) node tests/ui.test.js` with `python3 -m http.server 3400` running in `public/`.
+
+Deploy: push to `main`. Vercel serves `public/`.
