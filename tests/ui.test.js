@@ -32,7 +32,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "OK   " : "FAIL ") + m); 
   const [dl] = await Promise.all([p.waitForEvent("download"), p.click("[data-ics] >> nth=0")]);
   ok(/\.ics$/.test(dl.suggestedFilename()), "calendar reminder downloads");
   await p.click("nav >> text=My list");
-  await p.waitForSelector(".card h3");
+  await p.waitForSelector("h1:has-text(\"My list\")");
   ok((await p.$$(".card h3")).length === 1, "saved list shows the saved one");
   await p.click("summary:has-text('What you need')");
   await p.click("ul.checks input >> nth=0");
