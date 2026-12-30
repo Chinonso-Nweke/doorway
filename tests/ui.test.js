@@ -6,6 +6,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "OK   " : "FAIL ") + m); 
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "dark", acceptDownloads: true });
   const p = await ctx.newPage();
   const errors = []; p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await p.route("**/config.js", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.DOORWAY_API = "";' }));
   await p.goto(base); await p.waitForSelector(".card");
   const first = await p.textContent(".card h3");
   ok(/Gates Cambridge|Oxford|AfOx|Mastercard|Stipendium|Hungary/.test(first), "soonest deadline first: " + first);
