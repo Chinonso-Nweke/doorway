@@ -19,7 +19,7 @@
 
   function shell(view, body) {
     const n = saved.get().length;
-    const tabs = [["list", "#/", "Scholarships"], ["cheap", "#/cheap", "Low cost"], ["jobs", "#/jobs", "Jobs abroad"], ["plan", "#/plan", "Planner"], ["saved", "#/saved", "My list" + (n ? " (" + n + ")" : "")], ["guide", "#/guide", "Guide"]];
+    const tabs = [["list", "#/", "Scholarships"], ["coming", "#/coming", "Coming up"], ["unis", "#/unis", "Universities"], ["alerts", "#/alerts", "Email alerts"], ["cheap", "#/cheap", "Low cost"], ["jobs", "#/jobs", "Jobs abroad"], ["plan", "#/plan", "Planner"], ["saved", "#/saved", "My list" + (n ? " (" + n + ")" : "")], ["guide", "#/guide", "Guide"]];
     app.innerHTML = `<header><div class="logo">${DOOR}Doorway</div></header><nav class="tabs">${tabs.map(([v, h, t]) => `<a href="${h}" class="${view === v ? "on" : ""}">${t}</a>`).join("")}</nav><label class="who">Passport <select id="mycountry" aria-label="Your country">${["Nigeria", ...D.africa.filter((c) => c !== "Nigeria")].map((c) => `<option ${c === country() ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>${body}
       <footer class="muted small">Checked ${L.fmt(D.updated)}. Every entry was first checked for Nigerian applicants. For other African countries Doorway says what is confirmed and what is not. Dates marked "reported" come from listings, so look at the official page before you pay for tests or documents. Applying never costs money.</footer>`;
     $("#mycountry").onchange = (e) => { countryS.set(e.target.value); route(); };
@@ -219,7 +219,103 @@
       <div class="card"><ul class="plain"><li>"You have been selected" for something you never applied to</li><li>An email from a free address (gmail, yahoo) claiming to be a big organisation</li><li>A website that looks like the real one but has a different ending</li><li>A deadline of "today only", or a limited number of "slots"</li><li>Blogs that say your country is eligible. Some are wrong (Czech Government Scholarship 2027/28 is not open to Nigerians, and the Aga Khan programme is open to only a few African countries).</li></ul><p class="small muted">Paste any suspicious message into <a href="https://checkam-fawn.vercel.app" style="color:var(--gold)">CheckAm</a>.</p></div>`);
   }
 
-  function route() { const h = location.hash || "#/"; ({ "#/saved": viewSaved, "#/plan": viewPlan, "#/guide": viewGuide, "#/cheap": viewCheap, "#/jobs": viewJobs }[h] || viewList)(); window.scrollTo(0, 0); }
+
+  // ---- Coming up in the next 5 months ----
+  function viewComing() {
+    const t = today(), p = Object.assign({ field: "All", level: "All" }, (prefsS.get().coming) || {});
+    const save = () => { const pr = prefsS.get(); pr.coming = p; prefsS.set(pr); };
+    const draw = () => {
+      const rows = L.comingUp(D.items, t, 150).filter((r) => L.eligFor(r.item, country()).level !== "no" && (p.level === "All" || r.item.levels.includes(p.level)) && (p.field === "All" || !r.item.fields || r.item.fields.includes(p.field)));
+      const months = {};
+      rows.forEach((r) => { const k = r.date.slice(0, 7); (months[k] = months[k] || []).push(r); });
+      const label = (k) => { const [y, m] = k.split("-").map(Number); return ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1] + " " + y; };
+      $("#cres").innerHTML = `<div class="stat"><b>${rows.length}</b> scholarships open or close between now and ${L.fmt(new Date(Date.parse(t + "T00:00:00Z") + 150 * 86400000).toISOString().slice(0, 10))}</div>` +
+        (Object.keys(months).sort().map((k) => `<h2>${label(k)} · ${months[k].length}</h2>${months[k].map((r) => `<div class="small" style="margin:8px 0 -4px"><b>${r.kind === "closing" ? "Closes" : "Expected to open"} ${L.fmt(r.date)}</b>${r.kind === "opening" ? ' <span class="muted">(usual timing, not confirmed)</span>' : ""}</div>${card(r.item)}`).join("")}`).join("") || '<p class="muted">Nothing matches. Try another level or subject.</p>');
+      bind(draw);
+    };
+    shell("coming", `<h1>Coming up in the next 5 months</h1><p class="muted" style="margin-top:0">Deadlines that are close, and rounds that usually open soon. Opening dates marked "usual timing" are patterns from past years, so wait for the official page before you act. Showing what suits ${esc(who())}.</p>
+      <div class="chips" id="clv">${["All", "Undergraduate", "Masters", "PhD"].map((l) => `<button class="chip ${p.level === l ? "on" : ""}" data-l="${l}">${l === "All" ? "All levels" : l}</button>`).join("")}</div>
+      <select id="cfield" aria-label="Subject"><option value="All">Any subject</option>${L.FIELDS.map(([k, l]) => `<option value="${k}" ${p.field === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      <p class="small muted" style="margin:6px 0 0">Scholarships that do not name a subject are open to any subject and always show.</p>
+      <div id="cres"></div>
+      <div class="card"><b>Want an email when one goes live?</b><p class="small muted" style="margin:6px 0 0">Pick your subject and interests once. Doorway then emails you when a match opens and as its deadline gets close. <a href="#/alerts" style="color:var(--gold)">Set up alerts</a></p></div>`);
+    document.querySelectorAll("#clv .chip").forEach((c) => (c.onclick = () => { p.level = c.dataset.l; save(); document.querySelectorAll("#clv .chip").forEach((x) => x.classList.toggle("on", x === c)); draw(); }));
+    $("#cfield").onchange = (e) => { p.field = e.target.value; save(); draw(); };
+    draw();
+  }
+
+  // ---- Universities ----
+  function viewUnis() {
+    const U = window.DOORWAY_UNIS;
+    const p = Object.assign({ country: "All", track: "All" }, (prefsS.get().unis) || {});
+    const save = () => { const pr = prefsS.get(); pr.unis = p; prefsS.set(pr); };
+    const TR = { politics: "Political science", ir: "International relations", data: "Data and politics" };
+    const rows = () => U.items.filter((u) => (p.country === "All" || u.country === p.country) && (p.track === "All" || u.track === p.track));
+    const line = (k, v) => `<div class="small" style="margin-top:4px"><b>${k}:</b> <span class="muted">${v ? esc(v) : "Not on the page I read. Ask the university."}</span></div>`;
+    const draw = () => {
+      const list = rows();
+      $("#ures").innerHTML = `<div class="stat"><b>${list.length}</b> programmes</div>` + list.map((u) => {
+        const d = u.deadline ? L.daysLeft(u.deadline, today()) : null;
+        const when = d === null ? "Check the deadline" : d < 0 ? "Closed " + L.fmt(u.deadline) : "Next deadline " + L.fmt(u.deadline) + (d <= 60 ? " (" + d + " days)" : "");
+        return `<div class="card"><h3>${esc(u.programme)}</h3><div class="muted small">${esc(u.uni)} · ${esc(u.country)}</div>
+          <div class="tags"><span class="tag">${esc(TR[u.track])}</span>${u.src === "reported" ? '<span class="tag">Some dates reported</span>' : ""}</div>
+          <div class="when ${d !== null && d >= 0 && d <= 45 ? "soon" : ""}">${esc(when)}</div>
+          ${u.deadlineNote ? `<div class="small muted" style="margin-top:4px">${esc(u.deadlineNote)}</div>` : ""}
+          ${line("Degree", u.degree)}${line("Faculty or department", u.faculty)}${line("Language", u.english)}${line("English test", u.englishTest)}${line("Length", u.duration)}${line("Intakes", u.intakes)}
+          ${line("Tuition for international students", u.tuition)}${line("Application fee", u.appFee)}${line("Entry requirements", u.entry)}${line("Applicants from Africa", u.intl)}${u.scholarship ? line("Scholarship note", u.scholarship) : ""}
+          <div class="row"><a class="btn primary" href="${esc(u.course)}" target="_blank" rel="noopener">Course page</a>${u.admission !== u.course ? `<a class="btn" href="${esc(u.admission)}" target="_blank" rel="noopener">How to apply</a>` : ""}</div></div>`;
+      }).join("") + `<div class="card warn"><b>Read this before you apply</b><ul class="plain">${U.notes.map((n) => `<li class="small muted">${esc(n)}</li>`).join("")}</ul></div>`;
+    };
+    shell("unis", `<h1>Universities for politics and international relations</h1><p class="muted" style="margin-top:0">Australia, the Netherlands and Switzerland. Facts were read from university pages on ${esc(L.fmt(U.updated))}. A line that says "Not on the page I read" means I found no figure, so I did not guess.</p>
+      <div class="chips" id="uc">${["All", "Australia", "Netherlands", "Switzerland"].map((c) => `<button class="chip ${p.country === c ? "on" : ""}" data-c="${c}">${c === "All" ? "All countries" : c}</button>`).join("")}</div>
+      <div class="chips" id="ut">${[["All", "All fields"], ["politics", "Political science"], ["ir", "International relations"], ["data", "Data and politics"]].map(([v, l]) => `<button class="chip ${p.track === v ? "on" : ""}" data-t="${v}">${l}</button>`).join("")}</div>
+      <div class="row" style="margin-bottom:8px"><button class="btn" id="ucsv">Download as spreadsheet</button></div><div id="ures"></div>`);
+    document.querySelectorAll("#uc .chip").forEach((c) => (c.onclick = () => { p.country = c.dataset.c; save(); document.querySelectorAll("#uc .chip").forEach((x) => x.classList.toggle("on", x === c)); draw(); }));
+    document.querySelectorAll("#ut .chip").forEach((c) => (c.onclick = () => { p.track = c.dataset.t; save(); document.querySelectorAll("#ut .chip").forEach((x) => x.classList.toggle("on", x === c)); draw(); }));
+    $("#ucsv").onclick = () => {
+      const head = ["Country", "University", "Programme", "Degree", "Faculty", "Language", "English test", "Length", "Intakes", "Next deadline", "Deadline note", "Tuition", "Application fee", "Entry", "Applicants from Africa", "Course page", "Apply page"];
+      const data = rows().map((u) => [u.country, u.uni, u.programme, u.degree, u.faculty, u.english, u.englishTest || "not on page", u.duration || "not on page", u.intakes || "not on page", u.deadline || "check", u.deadlineNote || "", u.tuition || "not on page", u.appFee || "not on page", u.entry || "not on page", u.intl || "", u.course, u.admission]);
+      const blob = new Blob(["\ufeff" + L.csv([head, ...data])], { type: "text/csv" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "doorway-universities.csv"; document.body.appendChild(a); a.click(); a.remove(); toast("Spreadsheet downloaded");
+    };
+    draw();
+  }
+
+  // ---- Email alerts ----
+  function viewAlerts() {
+    const chk = (name, list) => list.map(([v, l]) => `<label class="small" style="display:block;margin:4px 0"><input type="checkbox" name="${name}" value="${esc(v)}"> ${esc(l)}</label>`).join("");
+    const params = new URLSearchParams((location.hash.split("?")[1]) || "");
+    shell("alerts", `<h1>Get an email when a scholarship goes live</h1><p class="muted" style="margin-top:0">Tell Doorway who you are and what you study. You get an email when a matching scholarship opens, and again when its deadline is close. Free. You can stop any time.</p>
+      ${params.get("confirmed") ? '<div class="card"><b>You are signed up.</b><p class="small muted" style="margin:6px 0 0">A first email with what is open now is on its way.</p></div>' : ""}
+      <form id="af" class="card" novalidate>
+        <label class="small fld">Your email<input id="aemail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label class="small fld">Your passport<select id="acountry">${["Nigeria", ...D.africa.filter((c) => c !== "Nigeria")].map((c) => `<option ${c === country() ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+        <div class="small" style="margin-top:10px"><b>Level</b> <span class="muted">(leave empty for all)</span></div>${chk("levels", [["Undergraduate", "Undergraduate"], ["Masters", "Masters"], ["PhD", "PhD"]])}
+        <label class="small fld">Money<select id="afund"><option value="any">Any funding</option><option value="fullpartial">Full or partial funding</option><option value="full">Fully funded only</option></select></label>
+        <div class="small" style="margin-top:10px"><b>Your field</b> <span class="muted">(leave empty for all). Scholarships that name no subject are open to any subject, so you still get those.</span></div>${chk("fields", L.FIELDS)}
+        <div class="small" style="margin-top:10px"><b>Where you want to study</b> <span class="muted">(leave empty for anywhere)</span></div>${chk("regions", L.REGIONS.map((r) => [r, r]))}
+        <input id="ahp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" placeholder="Leave this empty">
+        <p class="small muted">Doorway sends you only scholarship alerts. You will get one email to confirm your address first. Every email has an unsubscribe link. Your address is not shared or sold.</p>
+        <button class="btn primary" id="asend" type="submit">Email me scholarship alerts</button><div id="amsg" class="small" role="status" style="margin-top:8px"></div>
+      </form>
+      <div class="card"><b>What the alerts say</b><ul class="plain"><li class="small muted">Opened: a scholarship that matches you is now open, with its deadline.</li><li class="small muted">Closing: 14 days and 3 days before a deadline.</li><li class="small muted">Opening soon: a round that usually opens within 30 days.</li></ul><p class="small muted" style="margin:6px 0 0">Dates come from official pages when Doorway last checked them. Always confirm on the official page.</p></div>`);
+    $("#af").onsubmit = async (e) => {
+      e.preventDefault();
+      const API = (window.DOORWAY_API || "").replace(/\/$/, ""), msg = $("#amsg"), email = $("#aemail").value.trim();
+      const vals = (n) => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map((x) => x.value);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Type a full email address, like name@example.com."; return; }
+      if (!API) { msg.textContent = "Email alerts are not switched on yet. Please check back soon."; return; }
+      $("#asend").disabled = true; msg.textContent = "Sending...";
+      try {
+        const r = await fetch(API + "/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, country: $("#acountry").value, levels: vals("levels"), funding: $("#afund").value, fields: vals("fields"), regions: vals("regions"), website: $("#ahp").value }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { msg.textContent = "Check your inbox. We sent a link to confirm your address. If you do not see it in a few minutes, look in spam."; $("#af").reset(); }
+        else msg.textContent = j.error || "Something went wrong. Try again in a minute.";
+      } catch { msg.textContent = "Could not reach the alert service. Try again in a minute."; }
+      $("#asend").disabled = false;
+    };
+  }
+
+  function route() { const h = (location.hash || "#/").split("?")[0]; ({ "#/coming": viewComing, "#/unis": viewUnis, "#/alerts": viewAlerts, "#/saved": viewSaved, "#/plan": viewPlan, "#/guide": viewGuide, "#/cheap": viewCheap, "#/jobs": viewJobs }[h] || viewList)(); window.scrollTo(0, 0); }
   window.addEventListener("hashchange", route);
   if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   if (matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.dataset.theme = "light";

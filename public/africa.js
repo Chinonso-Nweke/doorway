@@ -51,6 +51,19 @@
     if (ONLY[i.id]) i.only = ONLY[i.id];
   });
 
+
+  // Subject areas, only where the official rules name them. Anything not listed here is open to any subject.
+  const FIELDS = {
+    aaa: ["agriculture", "energy", "politics", "development"],
+    doha: ["humanities", "politics", "development"],
+    ptdf: ["energy"],
+    jjwb: ["development"],
+    "daad-epos": ["development"],
+    rotary: ["politics", "development"],
+    "mcf-ughe": ["health"]
+  };
+  D.items.forEach((i) => { if (FIELDS[i.id] && !i.fields) i.fields = FIELDS[i.id]; });
+
   D.watch.push({ name: "Mastercard Foundation Scholars at the University of Cape Town", note: "African citizens. The 2027 postgraduate round closed 31 October 2026 on listings. Expect the next round to open around August to September 2027.", url: "https://www.uct.ac.za/mastercardfdn" });
   D.updated = "2026-12-30";
 })();

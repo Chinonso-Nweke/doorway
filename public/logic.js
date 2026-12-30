@@ -89,5 +89,48 @@
     const fundOk = (i) => o.funding === "full" ? i.funding === "full" : o.funding === "fullpartial" ? (i.funding === "full" || i.funding === "partial") : true;
     return items.filter((i) => (!o.level || i.levels.includes(o.level)) && fundOk(i) && (!o.countries || !o.countries.length || o.countries.some((c) => i.country.split(/,| and /).map((x) => x.trim()).includes(c))) && state(i, today) !== "closed");
   }
-  return { daysLeft, state, when, fmt, filter, sortItems, nigeriaToday, requirements, progress, ics, eligFor, icsMany, csv, planList };
+
+  // Subject areas people can pick. An entry with no `fields` is open to any subject.
+  const FIELDS = [["politics", "Politics, international relations, public policy"], ["data", "Data, computing, AI"], ["development", "Development, peace, global affairs"], ["agriculture", "Agriculture and food"], ["energy", "Energy, climate, environment"], ["health", "Health"], ["engineering", "Engineering and technology"], ["business", "Business and economics"], ["law", "Law"], ["education", "Education"], ["humanities", "Humanities and social sciences"]];
+  const REGIONS = ["Europe", "North America", "Asia", "Middle East", "Oceania", "Africa", "Latin America"];
+  // Does this entry suit a subscriber? sub = { country, levels[], funding: any|full|fullpartial, fields[], regions[] }. Empty lists mean "no preference".
+  function matchSub(item, sub) {
+    if (eligFor(item, sub.country || "Nigeria").level === "no") return false;
+    if (sub.levels && sub.levels.length && !item.levels.some((l) => sub.levels.includes(l))) return false;
+    if (sub.funding === "full" && item.funding !== "full") return false;
+    if (sub.funding === "fullpartial" && item.funding !== "full" && item.funding !== "partial") return false;
+    if (sub.fields && sub.fields.length && item.fields && item.fields.length && !item.fields.some((f) => sub.fields.includes(f))) return false;
+    if (sub.regions && sub.regions.length && !sub.regions.includes(item.region)) return false;
+    return true;
+  }
+  // Entries that open or close inside the next `days` days. Open ones carry kind "closing", the rest kind "opening".
+  function comingUp(items, today, days) {
+    const out = [];
+    items.forEach((i) => {
+      const d = daysLeft(i.deadline, today);
+      if (d !== null) { if (d >= 0 && d <= days) out.push({ item: i, kind: "closing", date: i.deadline, days: d }); return; }
+      if (i.expSort) { const e = daysLeft(i.expSort, today); if (e !== null && e <= days) out.push({ item: i, kind: "opening", date: i.expSort, days: Math.max(e, 0) }); }
+    });
+    return out.sort((a, b) => a.date.localeCompare(b.date) || a.item.name.localeCompare(b.item.name));
+  }
+  // What to email a subscriber today. `sent` is the set of keys already emailed. Each entry gets at most one email a day.
+  // live = now open, d14 / d3 = closing soon, soon = expected to open within 30 days.
+  function dueEvents(items, sub, today, sent) {
+    const out = [];
+    items.forEach((i) => {
+      if (!matchSub(i, sub)) return;
+      const d = daysLeft(i.deadline, today);
+      if (d !== null) {
+        if (d < 0) return;
+        const live = "live:" + i.id + ":" + i.deadline, k14 = "d14:" + i.id + ":" + i.deadline, k3 = "d3:" + i.id + ":" + i.deadline;
+        if (d <= 3 && !sent.has(k3)) out.push({ item: i, kind: "d3", days: d, keys: [live, k14, k3] });
+        else if (d <= 14 && d > 3 && !sent.has(k14)) out.push({ item: i, kind: sent.has(live) ? "d14" : "live", days: d, keys: [live, k14] });
+        else if (d > 14 && !sent.has(live)) out.push({ item: i, kind: "live", days: d, keys: [live] });
+        return;
+      }
+      if (i.expSort) { const e = daysLeft(i.expSort, today); const k = "soon:" + i.id + ":" + i.expSort; if (e !== null && e >= 0 && e <= 30 && !sent.has(k)) out.push({ item: i, kind: "soon", days: e, keys: [k] }); }
+    });
+    return out.sort((a, b) => a.days - b.days);
+  }
+  return { FIELDS, REGIONS, matchSub, comingUp, dueEvents, daysLeft, state, when, fmt, filter, sortItems, nigeriaToday, requirements, progress, ics, eligFor, icsMany, csv, planList };
 });
