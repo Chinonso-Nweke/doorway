@@ -304,14 +304,14 @@
       const vals = (n) => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map((x) => x.value);
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Type a full email address, like name@example.com."; return; }
       if (!API) { msg.textContent = "Email alerts are not switched on yet. Please check back soon."; return; }
-      $("#asend").disabled = true; msg.textContent = "Sending...";
+      $("#asend").disabled = true; msg.textContent = "Sending..."; const slow = setTimeout(() => { msg.textContent = "Waking the alert service. This can take up to a minute the first time. Please wait."; }, 4000);
       try {
-        const r = await fetch(API + "/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, country: $("#acountry").value, levels: vals("levels"), funding: $("#afund").value, fields: vals("fields"), regions: vals("regions"), website: $("#ahp").value }) });
+        const r = await fetch(API + "/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(90000), body: JSON.stringify({ email, country: $("#acountry").value, levels: vals("levels"), funding: $("#afund").value, fields: vals("fields"), regions: vals("regions"), website: $("#ahp").value }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok) { msg.textContent = "Check your inbox. We sent a link to confirm your address. If you do not see it in a few minutes, look in spam."; $("#af").reset(); }
         else msg.textContent = j.error || "Something went wrong. Try again in a minute.";
       } catch { msg.textContent = "Could not reach the alert service. Try again in a minute."; }
-      $("#asend").disabled = false;
+      clearTimeout(slow); $("#asend").disabled = false;
     };
   }
 
