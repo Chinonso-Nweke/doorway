@@ -1,5 +1,5 @@
 const L = require("../public/logic.js");
-global.window = {}; require("../public/data.js"); const D = window.DOORWAY;
+global.window = {}; require("../public/data.js"); require("../public/africa.js"); const D = window.DOORWAY;
 let fails = 0; const ok = (c, m) => { console.log((c ? "OK   " : "FAIL ") + m); if (!c) fails++; };
 ok(L.daysLeft("2027-01-06", "2026-12-27") === 10, "10 days from 27 Dec to 6 Jan");
 ok(L.daysLeft("2026-12-08", "2026-12-27") === -19, "closed dates are negative");
@@ -29,4 +29,20 @@ ok(L.progress({ levels: ["PhD"], req: null }, { PhD: ["a", "b", "c"] }, { 0: tru
 ok(D.items.every((i) => i.id && i.name && i.by && i.country && i.levels.length && i.covers && i.nigeria && ["full", "partial", "waiver", "varies"].includes(i.funding)), "every entry is complete");
 ok(D.items.every((i) => !i.deadline || /^\d{4}-\d{2}-\d{2}$/.test(i.deadline)), "dates are valid");
 ok(D.items.every((i) => !i.url || /^https:\/\//.test(i.url)), "links are https");
+ok(D.africa.length === 54 && D.africa.includes("Nigeria") && D.africa.includes("Kenya"), "54 African countries");
+ok(D.items.every((i) => ["africa", "all", "check"].includes(i.elig)), "every entry says how far its eligibility travels");
+ok(D.items.filter((i) => i.only).every((i) => i.only.every((c) => D.africa.includes(c))), "country lists only name African countries");
+const by = (id) => D.items.find((i) => i.id === id);
+ok(L.eligFor(by("ptdf"), "Ghana").level === "no" && L.eligFor(by("ptdf"), "Nigeria").level === "yes", "a Nigeria-only scheme excludes Ghana");
+ok(L.eligFor(by("aaa"), "Kenya").level === "yes" && L.eligFor(by("aaa"), "Senegal").level === "no", "Australia Awards uses its country list");
+ok(L.eligFor(by("akf-isp"), "Nigeria").level === "no" && L.eligFor(by("akf-isp"), "Uganda").level === "yes", "Aga Khan excludes Nigeria and includes Uganda");
+ok(L.eligFor(by("afox"), "Ghana").level === "likely" && L.eligFor(by("erasmus"), "Rwanda").level === "likely", "Africa-wide and open-to-all entries are likely for other countries");
+ok(L.eligFor(by("sh"), "Egypt").level === "unchecked" && /Nigerians only/.test(L.eligFor(by("sh"), "Egypt").text), "country-specific entries are never claimed for other countries");
+ok(L.eligFor(by("sh"), "Nigeria").level === "yes", "Nigeria answers are kept");
+const pl = L.planList(D.items, { level: "Masters", funding: "full", countries: [] }, t);
+ok(pl.length > 10 && pl.every((i) => i.levels.includes("Masters") && i.funding === "full" && L.state(i, t) !== "closed"), "planner shortlist respects level, funding and closed dates");
+ok(L.planList(D.items, { level: "Masters", funding: "any", countries: ["Australia"] }, t).every((i) => /Australia/.test(i.country)), "planner destination filter");
+const many = L.icsMany(D.items.filter((i) => i.deadline && L.state(i, t) === "open").slice(0, 3));
+ok((many.match(/BEGIN:VEVENT/g) || []).length === 3 && (many.match(/BEGIN:VCALENDAR/g) || []).length === 1, "one calendar file with several deadlines");
+ok(L.csv([["a", 'b "c"', "d,e"]]) === 'a,"b ""c""","d,e"', "spreadsheet export escapes quotes and commas");
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED"); process.exit(fails ? 1 : 0);

@@ -57,5 +57,37 @@
       "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", "DESCRIPTION:One week left", "END:VALARM",
       "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:One day left", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   }
-  return { daysLeft, state, when, fmt, filter, sortItems, nigeriaToday, requirements, progress, ics };
+
+  // How well an entry fits someone from `country`. level: yes (confirmed), likely (rules are open to the country's group), unchecked (only confirmed for Nigeria), no.
+  function eligFor(item, country) {
+    const c = country || "Nigeria";
+    if (c === "Nigeria") {
+      const n = item.nigeria || "";
+      return { level: /^no\b/i.test(n) ? "no" : /^yes/i.test(n) ? "yes" : "likely", text: n };
+    }
+    if (item.only) {
+      if (item.only.includes(c)) return { level: "yes", text: c + " is on the list of eligible countries we found. Read the official page before you start, because lists change." };
+      return { level: "no", text: "We found no sign that " + c + " is eligible. This one is confirmed only for: " + item.only.join(", ") + "." };
+    }
+    if (item.elig === "africa") return { level: "likely", text: "Open to citizens of African countries, so " + c + " should qualify. Confirm the country list and any residence rule on the official page." };
+    if (item.elig === "all") return { level: "likely", text: "Open to applicants of any nationality (or any non-EU nationality) under its published rules. Confirm on the official page." };
+    return { level: "unchecked", text: "We confirmed this one for Nigerians only. It depends on your country (embassy calls, country lists or quotas), so read the official page for " + c + " before you spend time on it." };
+  }
+  // One calendar file holding every deadline, each with 7-day and 1-day reminders.
+  function icsMany(items, now = new Date()) {
+    const one = items.map((i) => ics(i, now)).filter(Boolean);
+    if (!one.length) return null;
+    const body = one.map((x) => x.split("\r\n").filter((l) => !/^(BEGIN|END):VCALENDAR$|^VERSION:|^PRODID:/.test(l)).join("\r\n"));
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Doorway//EN", ...body, "END:VCALENDAR"].join("\r\n");
+  }
+  function csv(rows) {
+    const q = (v) => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return rows.map((r) => r.map(q).join(",")).join("\r\n");
+  }
+  // Planner shortlist: level, funding preference, optional countries. Closed entries are left out.
+  function planList(items, o, today) {
+    const fundOk = (i) => o.funding === "full" ? i.funding === "full" : o.funding === "fullpartial" ? (i.funding === "full" || i.funding === "partial") : true;
+    return items.filter((i) => (!o.level || i.levels.includes(o.level)) && fundOk(i) && (!o.countries || !o.countries.length || o.countries.some((c) => i.country.split(/,| and /).map((x) => x.trim()).includes(c))) && state(i, today) !== "closed");
+  }
+  return { daysLeft, state, when, fmt, filter, sortItems, nigeriaToday, requirements, progress, ics, eligFor, icsMany, csv, planList };
 });
